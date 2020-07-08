@@ -31,11 +31,9 @@
 
 > docker tag 819f53017d76 centos65:6.5
 
+### 建立image
 
-
-### 建立鏡像
-
-- 建立名為dockerfile的文件
+- 建立名為[dockerfile](dockerfile)的文件
 
 ```cmd
 FROM node:8.16.1 #打包時自動抓取存在的image
@@ -51,6 +49,19 @@ CMD ["node","/src/hello.js"]
 運行image檔案 #image名:tag名  
 若:v01沒有打會自動使用latest
 
+### 修改image
+
+修改container之後推進到image
+
+> docker commit -m="has update" -a="runoob" e218edb10161 runoob/ubuntu:v2
+
+-m 描述的文字
+-a 作者
+e218 container的id
+runoob/ubuntu:v2: 要產生的image名稱
+
+----
+
 ## container
 
 ### 列出container
@@ -62,8 +73,6 @@ CMD ["node","/src/hello.js"]
 
 > docker container run mygolang:v01 ls /etc/  
 > docker container run mygolang:v01 go version
-
-- 在此鏡像內於/etc/位置執行ls命令  
 
 ### 執行環境設定
 
@@ -97,6 +106,8 @@ CMD ["node","/src/hello.js"]
 > docker exec -it webdb /bin/bash
 
 exit 退出
+
+----
 
 ## 停止與刪除
 

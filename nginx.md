@@ -1,12 +1,49 @@
 # nginx
 
-使用nginx搭建伺服器
+> 使用nginx搭建伺服器
 
-## 全局設定檔
+## 啟動
+
+- 將本機的8088與container的80連接起來
+> docker container run --name myweb -d -p 8088:80 nginx:stable-alpine
+
+- 確認是否有反應
+
+> curl http://127.0.0.1:8088
+
+- 可以直接關閉或開啟myweb
+- 
+> docker container stop myweb  
+> docker container start myweb
+
+### 將本地目錄掛載
+
+> docker container run --name myweb -d -p 8088:80 -v /home/ericwu/Documents/Wiki-for-Docker/nginx/:/usr/share/nginx/html:ro nginx:stable-alpine
+
+:ro 表示唯獨
+
+同時本地建立一個index.html 會自動去抓檔案
+
+### 也可以使用dockerfile設定image
+
+- docker file
+  
+```
+FROM nginx
+COPY ./index.html /usr/share/nginx/html
+```
+- build
+
+> docker build . -t my-nginx-image
+
+
+## 設定檔
+
+### 全局設定檔
 
 > docker container run nginx:stable-alpine cat /etc/nginx/nginx.conf
 
-```c
+```nginx
 user  nginx;
 worker_processes  auto;
 
@@ -40,20 +77,19 @@ http {
 }
 ```
 
-## 虛擬主機設定檔
+### 虛擬主機設定檔
 
 > docker container run nginx:stable-alpine cat /etc/nginx/conf.d/default.conf
 
-```c
+```nginx
 server {
-    listen       80;
+    listen       80; #監聽80port
     listen  [::]:80;
-    server_name  localhost;
+    server_name  localhost; #接收到的網址
 
-    #charset koi8-r;
-    #access_log  /var/log/nginx/host.access.log  main;
-
+    # 把 request 轉給 localhost 的 5566 port
     location / {
+        proxy_pass localhost:5566
         root   /usr/share/nginx/html;
         index  index.html index.htm;
     }
@@ -103,36 +139,3 @@ server {
 
 一個錯誤文件
 一個index
-
-## 啟動
-
-> docker container run --name myweb -d -p 8088:80 nginx:stable-alpine
-
-將本機的8088與container的80連接起來
-
-> docker container ls
-
-確認是否有成功開啟
-
-```
-CONTAINER ID        IMAGE                 COMMAND                  CREATED              STATUS              PORTS                  NAMES
-375e4b6aac40        nginx:stable-alpine   "nginx -g 'daemon of…"   About a minute ago   Up About a minute   0.0.0.0:8088->80/tcp   myweb
-
-```
-
-> curl http://127.0.0.1:8088
-
-確認是否有反應
-
-> docker container stop myweb  
-> docker container start myweb
-
-可以直接關閉或開啟myweb
-
-### 將本地目錄掛載
-
-> docker container run --name myweb -d -p 8088:80 -v /home/ericwu/Documents/Wiki-for-Docker/nginx/:/usr/share/nginx/html:ro nginx:stable-alpine
-
-:ro 表示唯獨
-
-同時本地建立一個index.html 會自動去抓檔案
